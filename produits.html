@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Boutique | Hamid Fragrance</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; padding: 15px; }
+        .product-card { background: #fff; border-radius: 10px; padding: 10px; text-align: center; border: 1px solid #eee; }
+        .p-img { height: 160px; display: flex; align-items: center; justify-content: center; background: #f9f9f9; border-radius: 8px; overflow: hidden; }
+        .p-img img { max-width: 100%; max-height: 100%; object-fit: contain; transition: opacity 0.3s; }
+        .p-info h4 { margin: 8px 0 5px; font-size: 14px; }
+        .price { color: #d4af37; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<nav class="shop-nav">
+    <input type="text" id="searchInput" placeholder="Rechercher..." oninput="filtrer()">
+</nav>
+
+<div class="product-grid" id="grid"></div>
+
+<script src="database.js"></script>
+<script>
+    const grid = document.getElementById('grid');
+    const searchInput = document.getElementById('searchInput');
+
+    function render(data) {
+        grid.innerHTML = "";
+        
+        data.forEach(p => {
+            // ÉTAPE 1 : On nettoie le lien au cas où il y aurait des espaces
+            const cleanUrl = p.prod_img.trim();
+            
+            // ÉTAPE 2 : On utilise un service de proxy (Weserv) qui "aspire" l'image pour l'afficher
+            // On ajoute &default=... pour mettre une image par défaut si le lien est mort
+            const safeImg = `https://images.weserv.nl/?url=${encodeURIComponent(cleanUrl)}&w=400&fit=contain`;
+
+            grid.innerHTML += `
+                <div class="product-card">
+                    <div class="p-img">
+                        <img src="${safeImg}" 
+                             onerror="this.onerror=null;this.src='https://via.placeholder.com/300x300?text=Image+Non+Disponible';" 
+                             alt="${p.name}">
+                    </div>
+                    <div class="p-info">
+                        <small>${p.brand}</small>
+                        <h4>${p.name}</h4>
+                        <p class="price">${p.price} TND</p>
+                    </div>
+                </div>`;
+        });
+    }
+
+    function filtrer() {
+        const query = searchInput.value.toLowerCase();
+        const filtered = database.filter(p => 
+            p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query)
+        );
+        render(filtered);
+    }
+
+    window.onload = () => { render(database); };
+</script>
+</body>
+</html>

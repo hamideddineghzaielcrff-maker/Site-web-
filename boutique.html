@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nos Maisons | Hamid Fragrance</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Style spécifique pour la grille des marques */
+        .brands-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* 2 colonnes sur mobile */
+            gap: 15px;
+            padding: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .brand-card {
+            background: #fff;
+            border: 1px solid #d4af37; /* Bordure dorée style luxe */
+            padding: 25px 15px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 100px;
+        }
+
+        .brand-card:hover {
+            transform: translateY(-5px);
+            background: #d4af37;
+            color: white;
+        }
+
+        .brand-card h3 {
+            margin: 0;
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .brand-count {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-top: 8px;
+        }
+
+        @media (min-width: 768px) {
+            .brands-grid { grid-template-columns: repeat(4, 1fr); } /* 4 colonnes sur PC */
+        }
+    </style>
+</head>
+<body>
+    <nav class="shop-nav">
+        <a href="index.html" class="back-btn">← ACCUEIL</a>
+        <div class="logo">HAMID FRAGRANCE</div>
+    </nav>
+
+    <h1 style="text-align: center; margin-top: 30px; font-family: serif;">NOS MAISONS</h1>
+    
+    <div class="brands-grid" id="brands-container">
+        </div>
+
+    <script src="database.js"></script>
+    <script>
+        const container = document.getElementById('brands-container');
+
+        // ÉTAPE 1 : Extraire la liste unique des marques depuis TA database
+        // Cela garantit que le nom cliqué est EXACTEMENT celui dans la base
+        const brandsMap = {};
+        database.forEach(p => {
+            brandsMap[p.brand] = (brandsMap[p.brand] || 0) + 1;
+        });
+
+        // ÉTAPE 2 : Trier les marques par ordre alphabétique
+        const sortedBrands = Object.keys(brandsMap).sort();
+
+        // ÉTAPE 3 : Créer les cartes
+        if (sortedBrands.length === 0) {
+            container.innerHTML = "<p>Erreur : Aucune donnée trouvée dans database.js</p>";
+        } else {
+            sortedBrands.forEach(brandName => {
+                const count = brandsMap[brandName];
+                container.innerHTML += `
+                    <div class="brand-card" onclick="goToBrand('${brandName}')">
+                        <h3>${brandName}</h3>
+                        <span class="brand-count">${count} Parfums</span>
+                    </div>
+                `;
+            });
+        }
+
+        // ÉTAPE 4 : Fonction pour aller à la page produits avec le bon nom
+        function goToBrand(name) {
+            // encodeURIComponent protège les espaces et caractères spéciaux
+            window.location.href = `produits.html?brand=${encodeURIComponent(name)}`;
+        }
+    </script>
+</body>
+</html>
